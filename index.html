@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>봇 개발 서버 - 디스코드 봇 맞춤 제작 외주</title>
+  <style>
+    :root {
+      --bg-dark: #2b2d31;
+      --bg-darker: #1e1f22;
+      --bg-card: #313338;
+      --blurple: #5865F2;
+      --blurple-hover: #4752C4;
+      --text-main: #f2f3f5;
+      --text-muted: #b5bac1;
+      --green: #23a559;
+      --border-color: #3f4147;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    header {
+      background-color: var(--bg-darker);
+      padding: 1rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-main);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo span {
+      color: var(--blurple);
+    }
+
+    nav {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    nav a:hover {
+      color: var(--text-main);
+    }
+
+    .hamburger {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text-main);
+      font-size: 1.6rem;
+      cursor: pointer;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 5rem 1.5rem;
+      background: linear-gradient(180deg, var(--bg-darker) 0%, var(--bg-dark) 100%);
+    }
+
+    .hero h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto 2rem;
+    }
+
+    .btn {
+      display: inline-block;
+      background-color: var(--blurple);
+      color: white;
+      padding: 0.9rem 2rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      transition: background 0.2s;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .btn:hover {
+      background-color: var(--blurple-hover);
+    }
+
+    .btn:disabled {
+      background-color: #4e5058;
+      cursor: not-allowed;
+    }
+
+    section {
+      padding: 4rem 5%;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 1.8rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      padding: 2rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      transition: transform 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card h3 {
+      margin-bottom: 0.8rem;
+      color: var(--text-main);
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      background-color: var(--bg-darker);
+    }
+
+    .price {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--green);
+      margin: 1rem 0;
+    }
+
+    .card ul {
+      list-style: none;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .card ul li {
+      margin-bottom: 0.5rem;
+    }
+
+    .card ul li::before {
+      content: "✔ ";
+      color: var(--green);
+    }
+
+    .faq-container {
+      max-width: 800px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .faq-item {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .faq-question {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text-main);
+      padding: 1.2rem 1.5rem;
+      text-align: left;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .faq-question:hover {
+      background-color: #383a40;
+    }
+
+    .faq-icon {
+      transition: transform 0.3s ease;
+      color: var(--blurple);
+    }
+
+    .faq-item.active .faq-icon {
+      transform: rotate(180deg);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      background-color: var(--bg-darker);
+      color: var(--text-muted);
+      padding: 0 1.5rem;
+    }
+
+    .faq-item.active .faq-answer {
+      max-height: 220px;
+      padding: 1.2rem 1.5rem;
+    }
+
+    .contact-box {
+      background-color: var(--bg-card);
+      padding: 2.5rem;
+      border-radius: 12px;
+      border: 1px solid var(--blurple);
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .contact-box h2 {
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .contact-box > p {
+      text-align: center;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-darker);
+      color: var(--text-main);
+      font-size: 1rem;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--blurple);
+    }
+
+    .form-status {
+      margin-top: 1rem;
+      text-align: center;
+      font-weight: 600;
+      display: none;
+    }
+
+    .server-link-wrap {
+      text-align: center;
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .server-link-wrap a {
+      color: var(--blurple);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      background-color: var(--bg-darker);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 3rem;
+    }
+
+    @media (max-width: 768px) {
+      .hero h1 {
+        font-size: 1.9rem;
+      }
+
+      .hamburger {
+        display: block;
+      }
+
+      nav {
+        display: none;
+        flex-direction: column;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background-color: var(--bg-darker);
+        border-bottom: 1px solid var(--border-color);
+        padding: 1rem 5%;
+        gap: 1rem;
+      }
+
+      nav.active {
+        display: flex;
+      }
+
+      .contact-box {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="#" class="logo">🤖 <span>봇 개발 서버</span></a>
+    <button class="hamburger" id="hamburgerBtn" aria-label="메뉴 열기">☰</button>
+    <nav id="navMenu">
+      <a href="#services">제작 분야</a>
+      <a href="#portfolio">포트폴리오</a>
+      <a href="#pricing">견적 안내</a>
+      <a href="#faq">자주 묻는 질문</a>
+      <a href="#contact">견적 신청</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1>우리 서버만의 맞춤형 디스코드 봇</h1>
+    <p>관리 자동화부터 미니게임, 웹 대시보드 연동까지 <strong>봇 개발 서버</strong>가 깔끔하게 제작해 드립니다.</p>
+    <a href="#contact" class="btn">지금 바로 견적 신청하기</a>
+  </div>
+
+  <section id="services">
+    <h2 class="section-title">주요 제작 분야</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>🛡️ 서버 관리 & 인증</h3>
+        <p>입장 환영 메시지, 역할 자동 지급, 욕설 필터링, 티켓 문의 시스템 등 서버 운영을 편하게 만들어 드립니다.</p>
+      </div>
+      <div class="card">
+        <h3>🎮 경제 & 미니게임</h3>
+        <p>출석 체크, 서버 내 재화 시스템, 상점, 랭킹 보드, 미니게임 등 유저 참여도를 높이는 기능을 구현합니다.</p>
+      </div>
+      <div class="card">
+        <h3>🔗 외부 API & 웹 연동</h3>
+        <p>유튜브/치지직 방송 알림, 게임 전적 검색, 결제 및 웹 대시보드 연동 등 복잡한 기능도 안정적으로 개발합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="portfolio">
+    <h2 class="section-title">제작 포트폴리오</h2>
+    <div class="grid">
+      <div class="card">
+        <img src="https://picsum.photos/seed/bot1/400/200" alt="티켓 시스템 봇 화면">
+        <h3>1:1 고객센터 티켓 봇</h3>
+        <p>버튼 클릭 한 번으로 전용 비공개 채널을 생성하고 대화 내역을 로그로 저장하는 관리 봇입니다.</p>
+      </div>
+      <div class="card">
+        <img src="https://picsum.photos/seed/bot2/400/200" alt="출석 및 포인트 봇 화면">
+        <h3>서버 포인트 & 상점 봇</h3>
+        <p>채팅 및 음성 채널 활동량에 따라 포인트를 지급하고 역할이나 아이템을 구매하는 시스템입니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <h2 class="section-title">기본 견적 안내</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>라이트 (기본형)</h3>
+        <div class="price">30,000원~</div>
+        <ul>
+          <li>기본 슬래시(/) 명령어 3~5개</li>
+          <li>입장 안내 및 역할 지급 기능</li>
+          <li>소스코드 제공 및 세팅 가이드</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>스탠다드 (맞춤형)</h3>
+        <div class="price">80,000원~</div>
+        <ul>
+          <li>데이터베이스(DB) 연동 기능</li>
+          <li>출석체크, 티켓, 경고 시스템</li>
+          <li>작업 완료 후 2주 무상 버그 수정</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>프리미엄 (고급형)</h3>
+        <div class="price">별도 협의</div>
+        <ul>
+          <li>외부 API 및 웹 대시보드 연동</li>
+          <li>복합 게임 및 결제 시스템</li>
+          <li>24시간 호스팅 세팅 지원</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2 class="section-title">자주 묻는 질문 (FAQ)</h2>
+    <div class="faq-container">
+      <div class="faq-item">
+        <button class="faq-question">
+          <span>Q. 개발 기간은 보통 얼마나 걸리나요?</span>
+          <span class="faq-icon">▼</span>
+        </button>
+        <div class="faq-answer">
+          단순 명령어 위주의 라이트 플랜은 1~2일 내로 완료되며, 데이터베이스나 외부 API가 연동되는 스탠다드 이상 작업은 기능 복잡도에 따라 3일~10일 정도 소요됩니다.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">
+          <span>Q. 봇을 24시간 켜두려면 서버(호스팅)가 필요한가요?</span>
+          <span class="faq-icon">▼</span>
+        </button>
+        <div class="faq-answer">
+          네, 봇이 24시간 작동하려면 클라우드 서버(AWS, 오라클 클라우드 등)가 필요합니다. 원하시면 초기 서버 세팅과 봇 구동까지 무료로 도와드립니다.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">
+          <span>Q. 작업 완료 후 소스코드도 제공해 주시나요?</span>
+          <span class="faq-icon">▼</span>
+        </button>
+        <div class="faq-answer">
+          네, 모든 플랜에서 완성된 전체 소스코드와 실행 방법을 안내해 드립니다. 추후 직접 수정하거나 다른 개발자에게 맡기실 때도 제한이 없습니다.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">
+          <span>Q. 사용 중 버그가 발생하면 어떻게 하나요?</span>
+          <span class="faq-icon">▼</span>
+        </button>
+        <div class="faq-answer">
+          납품 완료일로부터 2주간 발생한 모든 오류 및 버그는 무상으로 즉시 수정해 드립니다. 새로운 기능 추가는 별도 견적으로 진행됩니다.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="contact-box">
+      <h2>맞춤 봇 견적 신청서</h2>
+      <p>아래 내용을 작성해 제출하시면 <strong>봇 개발 서버</strong>로 즉시 접수됩니다.</p>
+
+      <form id="quoteForm">
+        <div class="form-group">
+          <label for="discordTag">신청자 디스코드 아이디 (예: gildong123)</label>
+          <input type="text" id="discordTag" placeholder="연락받으실 디스코드 아이디를 입력하세요" required>
+        </div>
+
+        <div class="form-group">
+          <label for="planSelect">희망 플랜 / 예산 범위</label>
+          <select id="planSelect">
+            <option value="라이트 (30,000원~)">라이트 (기본형 / 3만원~)</option>
+            <option value="스탠다드 (80,000원~)">스탠다드 (맞춤형 / 8만원~)</option>
+            <option value="프리미엄 (별도 협의)">프리미엄 (고급형 / 별도 협의)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="botDetails">원하시는 봇 기능 설명</label>
+          <textarea id="botDetails" rows="5" placeholder="필요한 명령어, 기능, 참고할 봇 등을 자유롭게 적어주세요." required></textarea>
+        </div>
+
+        <button type="submit" class="btn" id="submitBtn" style="width: 100%;">견적 신청서 전송하기</button>
+        <div class="form-status" id="formStatus"></div>
+      </form>
+
+      <div class="server-link-wrap">
+        실시간 채팅 상담을 원하시나요? <a href="https://discord.com" target="_blank">봇 개발 서버 바로 입장하기 →</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 봇 개발 서버. All rights reserved.</p>
+    <p>디스코드 문의 ID: dev_server_admin</p>
+  </footer>
+
+  <script>
+    // 모바일 햄버거 메뉴 토글
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const navMenu = document.getElementById('navMenu');
+
+    hamburgerBtn.addEventListener('click', () => {
+      navMenu.classList.toggle('active');
+      hamburgerBtn.textContent = navMenu.classList.contains('active') ? '✕' : '☰';
+    });
+
+    navMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navMenu.classList.remove('active');
+        hamburgerBtn.textContent = '☰';
+      });
+    });
+
+    // FAQ 아코디언 접고 펴기
+    const faqItems = document.querySelectorAll('.faq-item');
+
+    faqItems.forEach(item => {
+      const question = item.querySelector('.faq-question');
+      question.addEventListener('click', () => {
+        faqItems.forEach(otherItem => {
+          if (otherItem !== item) otherItem.classList.remove('active');
+        });
+        item.classList.toggle('active');
+      });
+    });
+
+    // 백엔드 중계 서버를 통한 견적 신청서 전송
+    const quoteForm = document.getElementById('quoteForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const formStatus = document.getElementById('formStatus');
+
+    // ★ Render 등에 배포한 백엔드 API 주소를 아래 따옴표 안에 입력하세요 ★
+    const BACKEND_API_URL = "http://localhost:3000/api/quote";
+
+    quoteForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const discordTag = document.getElementById('discordTag').value.trim();
+      const planSelect = document.getElementById('planSelect').value;
+      const botDetails = document.getElementById('botDetails').value.trim();
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "전송 중...";
+      formStatus.style.display = "none";
+
+      try {
+        const response = await fetch(BACKEND_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ discordTag, planSelect, botDetails })
+        });
+
+        if (response.ok) {
+          formStatus.style.color = "#23a559";
+          formStatus.textContent = "✅ 견적 신청이 완료되었습니다! 입력하신 디스코드 아이디로 곧 연락드리겠습니다.";
+          formStatus.style.display = "block";
+          quoteForm.reset();
+        } else {
+          throw new Error("전송 실패");
+        }
+      } catch (error) {
+        formStatus.style.color = "#da373c";
+        formStatus.textContent = "❌ 전송 중 오류가 발생했습니다. 백엔드 서버 주소 및 실행 상태를 확인해 주세요.";
+        formStatus.style.display = "block";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "견적 신청서 전송하기";
+      }
+    });
+  </script>
+</body>
+</html>
