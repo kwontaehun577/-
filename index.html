@@ -853,16 +853,16 @@
     <div class="grid">
       <div class="card">
         <h3>라이트 (기본형)</h3>
-        <div class="price">30,000원~</div>
+        <div class="price">10,000원~</div>
         <ul>
-          <li>기본 슬래시(/) 명령어 3~5개</li>
+          <li>기본 슬래시(/) 명령어 10~20개</li>
           <li>입장 안내 및 역할 지급 기능</li>
           <li>소스코드 제공 및 세팅 가이드</li>
         </ul>
       </div>
       <div class="card">
         <h3>스탠다드 (맞춤형)</h3>
-        <div class="price">80,000원~</div>
+        <div class="price">30,000원~</div>
         <ul>
           <li>데이터베이스(DB) 연동 기능</li>
           <li>출석체크, 티켓, 경고 시스템</li>
@@ -876,6 +876,7 @@
           <li>외부 API 및 웹 대시보드 연동</li>
           <li>복합 게임 및 결제 시스템</li>
           <li>24시간 호스팅 세팅 지원</li>
+          <li>기타 기능은 별도 합의</li>
         </ul>
       </div>
     </div>
@@ -932,7 +933,7 @@
   <section id="contact">
     <div class="contact-box">
       <h2>맞춤 봇 견적 신청서</h2>
-      <p>아래 내용을 작성해 제출하시면 <strong>봇 개발 서버</strong>로 즉시 접수됩니다.</p>
+      <p>아래 내용을 작성해 제출하시면 <strong>그냥 봇 개발 서버</strong>로 즉시 접수됩니다.</p>
       
       <form id="quoteForm">
         <!-- 봇 스팸 방지용 숨김 허니팟 필드 -->
@@ -947,8 +948,8 @@
           <div class="form-group">
             <label for="planSelect">희망 플랜 / 예산 범위</label>
             <select id="planSelect" required>
-              <option value="라이트 (3만원~)">라이트 (기본형 / 3만원~)</option>
-              <option value="스탠다드 (8만원~)" selected>스탠다드 (맞춤형 / 8만원~)</option>
+              <option value="라이트 (1만원~)">라이트 (기본형 / 1만원~)</option>
+              <option value="스탠다드 (3만원~)" selected>스탠다드 (맞춤형 / 3만원~)</option>
               <option value="프리미엄 (별도 협의)">프리미엄 (고급형 / 별도 협의)</option>
             </select>
           </div>
@@ -971,7 +972,7 @@
       </form>
 
       <div class="server-link-wrap">
-        실시간 채팅 상담을 원하시나요? <a href="https://discord.com" target="_blank" rel="noopener noreferrer">봇 개발 서버 바로 입장하기 →</a>
+        실시간 채팅 상담을 원하시나요? <a href="https://discord.gg/Jjf6vjvaQs" target="_blank" rel="noopener noreferrer">봇 개발 서버 바로 입장하기 →</a>
       </div>
     </div>
   </section>
@@ -992,17 +993,17 @@
   <div class="floating-actions">
     <!-- 아래 href 주소를 실제 카카오톡 오픈채팅 링크와 디스코드 초대 링크로 변경하세요 -->
     <a href="https://open.kakao.com" target="_blank" rel="noopener noreferrer" class="float-btn float-kakao">
-      💬 카카오톡 문의
+      💬 카카오톡 문의 현재 지원 불가
     </a>
-    <a href="https://discord.com" target="_blank" rel="noopener noreferrer" class="float-btn float-discord">
+    <a href="https://discord.gg/Jjf6vjvaQs" target="_blank" rel="noopener noreferrer" class="float-btn float-discord">
       🤖 디스코드 입장
     </a>
   </div>
 
   <!-- 하단 정보 -->
   <footer>
-    <p>© 2026 봇 개발 서버. All rights reserved.</p>
-    <p>디스코드 문의 ID: dev_server_admin</p>
+    <p>© 2026 그냥 봇 개발 서버. All rights reserved.</p>
+    <p>디스코드 문의 ID: yellowtag_official</p>
   </footer>
 
   <script>
@@ -1085,7 +1086,7 @@
     const formStatus = document.getElementById('formStatus');
 
     // ★ Render에서 배포한 실제 백엔드 서버 주소로 변경하세요 ★
-    const BACKEND_API_URL = "http://localhost:3000/api/quote";
+    const BACKEND_API_URL = "https://avoslbuwp4.onrender.com/api/quote";
 
     quoteForm.addEventListener('submit', async (e) => {
       e.preventDefault();
