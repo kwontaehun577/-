@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>관리자 대시보드 - 봇 개발 서버</title>
+  <style>
+    :root {
+      --bg-dark: #2b2d31;
+      --bg-darker: #1e1f22;
+      --bg-card: #313338;
+      --blurple: #5865F2;
+      --blurple-hover: #4752C4;
+      --text-main: #f2f3f5;
+      --text-muted: #b5bac1;
+      --green: #23a559;
+      --red: #da373c;
+      --border: #3f4147;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background: var(--bg-dark); color: var(--text-main); line-height: 1.6; padding: 2rem 5%; }
+    .container { max-width: 900px; margin: 0 auto; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+    .top-bar a { color: var(--blurple); text-decoration: none; font-weight: 600; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.8rem; margin-bottom: 1.5rem; }
+    h1, h2 { margin-bottom: 1rem; }
+    label { display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.92rem; }
+    input, select, textarea {
+      width: 100%; padding: 0.7rem 0.9rem; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--bg-darker); color: var(--text-main); margin-bottom: 1rem;
+    }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+    .btn { background: var(--blurple); color: #fff; border: none; padding: 0.75rem 1.4rem; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .btn:hover { background: var(--blurple-hover); }
+    .btn-danger { background: var(--red); }
+    .btn-green { background: var(--green); }
+    .queue-item { background: var(--bg-darker); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 0.8rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .status-msg { margin-top: 1rem; font-weight: 600; }
+    .checkbox-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
+    .checkbox-row input { width: auto; margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <h1>🛠️ 봇 개발 서버 관리자</h1>
+      <a href="index.html">← 메인 사이트로 돌아가기</a>
+    </div>
+
+    <div class="card" id="loginCard">
+      <h2>관리자 로그인</h2>
+      <label for="adminPassword">관리자 비밀번호</label>
+      <input type="password" id="adminPassword" placeholder="비밀번호를 입력하세요">
+      <button class="btn" id="loginBtn">로그인</button>
+      <p class="status-msg" id="loginStatus"></p>
+    </div>
+
+    <div id="dashboard" style="display: none;">
+      <div class="card">
+        <h2>외주 접수 & 일정 설정</h2>
+        <div class="row">
+          <div>
+            <label for="acceptingSelect">외주 신청 상태</label>
+            <select id="acceptingSelect">
+              <option value="true">접수 가능</option>
+              <option value="false">접수 마감</option>
+            </select>
+          </div>
+          <div>
+            <label for="slotsInput">잔여 슬롯 수</label>
+            <input type="number" id="slotsInput" min="0" max="99" value="2">
+          </div>
+          <div>
+            <label for="minDateInput">외주 신청 가능 시작일</label>
+            <input type="date" id="minDateInput">
+          </div>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="noticeEnabled">
+          <label for="noticeEnabled" style="margin-bottom: 0;">상단 공지 배너 표시</label>
+        </div>
+        <label for="noticeText">상단 공지 문구</label>
+        <input type="text" id="noticeText" maxlength="200" placeholder="공지 문구를 입력하세요">
+      </div>
+
+      <div class="card">
+        <h2>실시간 작업 대기열 관리</h2>
+        <div class="row">
+          <div><label for="qClient">의뢰인</label><input type="text" id="qClient" placeholder="예: 홍길동"></div>
+          <div><label for="qBot">봇 종류</label><input type="text" id="qBot" placeholder="예: 티켓 & 포인트 봇"></div>
+          <div><label for="qProgress">진행률 (%)</label><input type="number" id="qProgress" min="0" max="100" value="50"></div>
+          <div><label for="qStatus">상태</label><input type="text" id="qStatus" placeholder="예: 개발 중"></div>
+        </div>
+        <button class="btn btn-green" id="addQueueBtn" type="button">+ 대기열 항목 추가</button>
+        <div id="queueList" style="margin-top: 1.2rem;"></div>
+      </div>
+
+      <button class="btn" id="saveAllBtn" type="button">모든 설정 서버에 저장하기</button>
+      <p class="status-msg" id="saveStatus"></p>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "https://avoslbuwp4.onrender.com";
+    let adminToken = sessionStorage.getItem("bot_dev_admin_token") || "";
+    let queueItems = [];
+
+    const loginCard = document.getElementById("loginCard");
+    const dashboard = document.getElementById("dashboard");
+    const loginStatus = document.getElementById("loginStatus");
+    const saveStatus = document.getElementById("saveStatus");
+
+    function renderQueue() {
+      const listEl = document.getElementById("queueList");
+      if (!queueItems.length) {
+        listEl.innerHTML = "<p style='color:#b5bac1'>등록된 작업 대기열이 없습니다.</p>";
+        return;
+      }
+      listEl.innerHTML = queueItems.map((item, idx) => `
+        <div class="queue-item">
+          <div>
+            <strong>${item.client}</strong> — ${item.botName}
+            <div style="font-size:0.85rem;color:#b5bac1">상태: ${item.status} | 진행률: ${item.progress}%</div>
+          </div>
+          <button class="btn btn-danger" type="button" onclick="removeQueueItem(${idx})">삭제</button>
+        </div>
+      `).join("");
+    }
+
+    window.removeQueueItem = (idx) => {
+      queueItems.splice(idx, 1);
+      renderQueue();
+    };
+
+    async function loadCurrentConfig() {
+      const res = await fetch(`${API_BASE}/api/config`);
+      if (!res.ok) return;
+      const cfg = await res.json();
+      document.getElementById("acceptingSelect").value = String(Boolean(cfg.acceptingOrders));
+      document.getElementById("slotsInput").value = cfg.remainingSlots ?? 2;
+      document.getElementById("minDateInput").value = cfg.minDueDate || "";
+      document.getElementById("noticeEnabled").checked = Boolean(cfg.notice?.enabled);
+      document.getElementById("noticeText").value = cfg.notice?.text || "";
+      queueItems = Array.isArray(cfg.queue) ? cfg.queue : [];
+      renderQueue();
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const password = document.getElementById("adminPassword").value;
+      loginStatus.textContent = "인증 중...";
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "로그인 실패");
+        adminToken = data.token;
+        sessionStorage.setItem("bot_dev_admin_token", adminToken);
+        loginCard.style.display = "none";
+        dashboard.style.display = "block";
+        await loadCurrentConfig();
+      } catch (err) {
+        loginStatus.style.color = "#da373c";
+        loginStatus.textContent = err.message;
+      }
+    });
+
+    document.getElementById("addQueueBtn").addEventListener("click", () => {
+      const client = document.getElementById("qClient").value.trim();
+      const botName = document.getElementById("qBot").value.trim();
+      const progress = Math.max(0, Math.min(100, Number(document.getElementById("qProgress").value) || 0));
+      const status = document.getElementById("qStatus").value.trim() || "진행 중";
+      if (!client || !botName) {
+        alert("의뢰인과 봇 종류를 입력해 주세요.");
+        return;
+      }
+      queueItems.push({ client, botName, progress, status });
+      document.getElementById("qClient").value = "";
+      document.getElementById("qBot").value = "";
+      renderQueue();
+    });
+
+    document.getElementById("saveAllBtn").addEventListener("click", async () => {
+      saveStatus.style.color = "#b5bac1";
+      saveStatus.textContent = "저장 중...";
+      const payload = {
+        acceptingOrders: document.getElementById("acceptingSelect").value === "true",
+        remainingSlots: Number(document.getElementById("slotsInput").value) || 0,
+        minDueDate: document.getElementById("minDateInput").value,
+        notice: {
+          enabled: document.getElementById("noticeEnabled").checked,
+          text: document.getElementById("noticeText").value.trim()
+        },
+        queue: queueItems
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/config`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${adminToken}`
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "저장 실패");
+        saveStatus.style.color = "#23a559";
+        saveStatus.textContent = "✅ 설정이 저장되어 메인 사이트에 반영되었습니다.";
+      } catch (err) {
+        saveStatus.style.color = "#da373c";
+        saveStatus.textContent = "❌ " + err.message;
+      }
+    });
+
+    if (adminToken) {
+      loginCard.style.display = "none";
+      dashboard.style.display = "block";
+      loadCurrentConfig().catch(() => {});
+    }
+  </script>
+</body>
+</html>

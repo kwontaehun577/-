@@ -1,7 +1,7 @@
 {
   "name": "bot-dev-server-backend",
-  "version": "1.1.0",
-  "description": "디스코드 봇 외주 견적 신청 웹훅 중계 서버 (보안 강화 버전)",
+  "version": "2.0.0",
+  "description": "디스코드 봇 외주 견적 신청 웹훅 중계 및 관리자 설정 API 서버",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

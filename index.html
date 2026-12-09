@@ -5,12 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>봇 개발 서버 - 디스코드 봇 맞춤 제작 외주</title>
   <style>
-    /* 디스코드 다크 테마 컬러 팔레트 */
     :root {
       --bg-dark: #2b2d31;
       --bg-darker: #1e1f22;
       --bg-card: #313338;
-      --bg-chat: #2b2d31;
       --blurple: #5865F2;
       --blurple-hover: #4752C4;
       --text-main: #f2f3f5;
@@ -28,14 +26,22 @@
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
+    html { scroll-behavior: smooth; }
 
     body {
       background-color: var(--bg-dark);
       color: var(--text-main);
       line-height: 1.6;
+    }
+
+    /* 상단 공지 배너 */
+    .notice-banner {
+      background-color: var(--blurple);
+      color: #ffffff;
+      text-align: center;
+      padding: 0.55rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
     }
 
     /* 상단 네비게이션 */
@@ -61,13 +67,12 @@
       gap: 8px;
     }
 
-    .logo span {
-      color: var(--blurple);
-    }
+    .logo span { color: var(--blurple); }
 
     nav {
       display: flex;
-      gap: 1.5rem;
+      align-items: center;
+      gap: 1.4rem;
     }
 
     nav a {
@@ -75,13 +80,19 @@
       text-decoration: none;
       font-weight: 500;
       transition: color 0.2s;
+      font-size: 0.95rem;
     }
 
-    nav a:hover {
-      color: var(--text-main);
+    nav a:hover { color: var(--text-main); }
+
+    .nav-admin-link {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.85rem !important;
     }
 
-    /* 모바일 햄버거 버튼 */
     .hamburger {
       display: none;
       background: none;
@@ -91,14 +102,13 @@
       cursor: pointer;
     }
 
-    /* 메인 배너 (Hero) */
+    /* 메인 배너 */
     .hero {
       text-align: center;
-      padding: 5rem 1.5rem;
+      padding: 4.5rem 1.5rem;
       background: linear-gradient(180deg, var(--bg-darker) 0%, var(--bg-dark) 100%);
     }
 
-    /* 작업 진행 현황 배지 */
     .status-badge {
       display: inline-flex;
       align-items: center;
@@ -140,23 +150,27 @@
       100% { opacity: 1; }
     }
 
-    .hero h1 {
-      font-size: 2.5rem;
-      margin-bottom: 1rem;
-    }
+    .hero h1 { font-size: 2.5rem; margin-bottom: 1rem; }
 
     .hero p {
       color: var(--text-muted);
       font-size: 1.1rem;
-      max-width: 600px;
+      max-width: 620px;
       margin: 0 auto 2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
     }
 
     .btn {
       display: inline-block;
       background-color: var(--blurple);
       color: white;
-      padding: 0.9rem 2rem;
+      padding: 0.9rem 1.8rem;
       border-radius: 8px;
       text-decoration: none;
       font-weight: 700;
@@ -166,39 +180,29 @@
       font-size: 1rem;
     }
 
-    .btn:hover {
-      background-color: var(--blurple-hover);
+    .btn:hover { background-color: var(--blurple-hover); }
+    .btn:disabled { background-color: #4e5058; cursor: not-allowed; }
+
+    .btn-secondary {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
     }
 
-    .btn:disabled {
-      background-color: #4e5058;
-      cursor: not-allowed;
-    }
+    .btn-secondary:hover { background-color: #383a40; }
 
-    /* 공통 섹션 스타일 */
     section {
-      padding: 4rem 5%;
-      max-width: 1100px;
+      padding: 3.8rem 5%;
+      max-width: 1120px;
       margin: 0 auto;
     }
 
-    .section-title {
-      text-align: center;
-      font-size: 1.8rem;
-      margin-bottom: 0.6rem;
-    }
+    .section-title { text-align: center; font-size: 1.8rem; margin-bottom: 0.6rem; }
+    .section-subtitle { text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-bottom: 2.3rem; }
 
-    .section-subtitle {
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      margin-bottom: 2.5rem;
-    }
-
-    /* 카드 그리드 */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 1.5rem;
     }
 
@@ -210,24 +214,32 @@
       transition: transform 0.2s, border-color 0.2s;
       display: flex;
       flex-direction: column;
+      position: relative;
     }
 
-    .card:hover {
-      transform: translateY(-5px);
-      border-color: #5865F288;
+    .card:hover { transform: translateY(-4px); border-color: #5865F288; }
+    .card h3 { margin-bottom: 0.6rem; color: var(--text-main); }
+    .card p { color: var(--text-muted); font-size: 0.95rem; }
+
+    .popular-badge {
+      position: absolute;
+      top: -11px;
+      right: 16px;
+      background-color: var(--blurple);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
     }
 
-    .card h3 {
-      margin-bottom: 0.6rem;
-      color: var(--text-main);
-    }
+    .price { font-size: 1.75rem; font-weight: 800; color: var(--green); margin: 0.8rem 0; }
 
-    .card p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
+    .card ul { list-style: none; color: var(--text-muted); margin-bottom: 1rem; }
+    .card ul li { margin-bottom: 0.45rem; font-size: 0.92rem; }
+    .card ul li::before { content: "✔ "; color: var(--green); }
 
-    /* 포트폴리오 이미지 컨테이너 */
+    /* 포트폴리오 */
     .portfolio-img-wrap {
       position: relative;
       overflow: hidden;
@@ -245,9 +257,7 @@
       transition: transform 0.3s ease;
     }
 
-    .portfolio-img-wrap:hover img {
-      transform: scale(1.05);
-    }
+    .portfolio-img-wrap:hover img { transform: scale(1.05); }
 
     .zoom-hint {
       position: absolute;
@@ -261,9 +271,8 @@
       pointer-events: none;
     }
 
-    /* [1번 신규 기능] 실제 봇 명령어 미리보기 (디스코드 채팅 UI 스타일) */
     .discord-preview {
-      margin-top: 1.2rem;
+      margin-top: 1.1rem;
       background-color: var(--bg-darker);
       border-radius: 8px;
       padding: 0.9rem;
@@ -274,9 +283,8 @@
     .preview-label {
       font-size: 0.75rem;
       color: var(--text-muted);
-      margin-bottom: 0.6rem;
+      margin-bottom: 0.5rem;
       display: flex;
-      align-items: center;
       justify-content: space-between;
     }
 
@@ -291,11 +299,7 @@
       margin-bottom: 0.6rem;
     }
 
-    .bot-msg {
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-    }
+    .bot-msg { display: flex; gap: 10px; align-items: flex-start; }
 
     .bot-avatar {
       width: 32px;
@@ -309,23 +313,9 @@
       flex-shrink: 0;
     }
 
-    .bot-content {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .bot-header {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 4px;
-    }
-
-    .bot-name {
-      font-weight: 700;
-      color: var(--text-main);
-      font-size: 0.88rem;
-    }
+    .bot-content { flex: 1; min-width: 0; }
+    .bot-header { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .bot-name { font-weight: 700; color: var(--text-main); font-size: 0.88rem; }
 
     .bot-tag {
       background-color: var(--blurple);
@@ -344,22 +334,9 @@
       margin-top: 4px;
     }
 
-    .discord-embed.green {
-      border-left-color: var(--green);
-    }
-
-    .embed-title {
-      font-weight: 700;
-      color: var(--text-main);
-      font-size: 0.85rem;
-      margin-bottom: 3px;
-    }
-
-    .embed-desc {
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      line-height: 1.4;
-    }
+    .discord-embed.green { border-left-color: var(--green); }
+    .embed-title { font-weight: 700; color: var(--text-main); font-size: 0.85rem; margin-bottom: 3px; }
+    .embed-desc { color: var(--text-muted); font-size: 0.8rem; line-height: 1.4; }
 
     .discord-btn-mock {
       display: inline-block;
@@ -372,221 +349,157 @@
       border-radius: 4px;
     }
 
-    /* 가격표 강조 */
-    .price {
-      font-size: 1.8rem;
-      font-weight: 800;
-      color: var(--green);
-      margin: 1rem 0;
-    }
-
-    .card ul {
-      list-style: none;
-      color: var(--text-muted);
-      margin-bottom: 1rem;
-    }
-
-    .card ul li {
-      margin-bottom: 0.5rem;
-    }
-
-    .card ul li::before {
-      content: "✔ ";
-      color: var(--green);
-    }
-
-    /* FAQ 아코디언 스타일 */
-    .faq-container {
-      max-width: 800px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .faq-item {
+    /* 견적 계산기 */
+    .calc-box {
       background-color: var(--bg-card);
       border: 1px solid var(--border-color);
-      border-radius: 8px;
-      overflow: hidden;
+      border-radius: 12px;
+      padding: 2rem;
+      max-width: 820px;
+      margin: 0 auto;
     }
 
-    .faq-question {
-      width: 100%;
-      background: none;
-      border: none;
-      color: var(--text-main);
-      padding: 1.2rem 1.5rem;
-      text-align: left;
-      font-size: 1.05rem;
-      font-weight: 600;
+    .calc-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.8rem;
+      margin: 1rem 0 1.5rem;
+    }
+
+    .option-check {
+      background-color: var(--bg-darker);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
       cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .calc-summary {
+      background-color: var(--bg-darker);
+      border-radius: 10px;
+      padding: 1.2rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
     }
 
-    .faq-question:hover {
-      background-color: #383a40;
+    .calc-total { font-size: 1.5rem; font-weight: 800; color: #4ade80; }
+
+    /* 작업 대기열 테이블 */
+    .queue-table-wrap { overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; }
+    th, td { padding: 0.9rem 1rem; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 0.92rem; }
+    th { background: var(--bg-darker); color: var(--text-muted); }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-darker);
+      border-radius: 999px;
+      overflow: hidden;
     }
 
-    .faq-icon {
-      transition: transform 0.3s ease;
-      color: var(--blurple);
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--blurple);
+      border-radius: 999px;
     }
 
-    .faq-item.active .faq-icon {
-      transform: rotate(180deg);
+    /* FAQ */
+    .faq-container { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem; }
+    .faq-item { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; }
+
+    .faq-question {
+      width: 100%; background: none; border: none; color: var(--text-main);
+      padding: 1.15rem 1.5rem; text-align: left; font-size: 1.02rem; font-weight: 600;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
     }
+
+    .faq-question:hover { background-color: #383a40; }
+    .faq-icon { transition: transform 0.3s ease; color: var(--blurple); }
+    .faq-item.active .faq-icon { transform: rotate(180deg); }
 
     .faq-answer {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.3s ease, padding 0.3s ease;
-      background-color: var(--bg-darker);
-      color: var(--text-muted);
-      padding: 0 1.5rem;
+      max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s ease;
+      background-color: var(--bg-darker); color: var(--text-muted); padding: 0 1.5rem;
     }
 
-    .faq-item.active .faq-answer {
-      max-height: 220px;
-      padding: 1.2rem 1.5rem;
-    }
+    .faq-item.active .faq-answer { max-height: 220px; padding: 1.15rem 1.5rem; }
 
-    /* 견적 신청 폼 스타일 */
+    /* 견적 폼 */
     .contact-box {
       background-color: var(--bg-card);
       padding: 2.5rem;
       border-radius: 12px;
       border: 1px solid var(--blurple);
-      max-width: 700px;
+      max-width: 720px;
       margin: 0 auto;
     }
 
-    .contact-box h2 {
-      text-align: center;
-      margin-bottom: 0.5rem;
-    }
-
-    .contact-box > p {
-      text-align: center;
-      color: var(--text-muted);
-      margin-bottom: 2rem;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-    }
-
-    .form-group {
-      margin-bottom: 1.2rem;
-    }
-
-    .form-group label {
-      display: block;
-      margin-bottom: 0.5rem;
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
+    .contact-box h2 { text-align: center; margin-bottom: 0.5rem; }
+    .contact-box > p { text-align: center; color: var(--text-muted); margin-bottom: 2rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.95rem; }
 
     .form-group input,
     .form-group select,
     .form-group textarea {
-      width: 100%;
-      padding: 0.8rem 1rem;
-      border-radius: 6px;
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-darker);
-      color: var(--text-main);
-      font-size: 1rem;
+      width: 100%; padding: 0.8rem 1rem; border-radius: 6px;
+      border: 1px solid var(--border-color); background-color: var(--bg-darker);
+      color: var(--text-main); font-size: 1rem;
     }
 
-    .form-group input[type="date"]::-webkit-calendar-picker-indicator {
-      filter: invert(1);
-      cursor: pointer;
-    }
+    .form-group input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--blurple); }
 
-    .form-group input:focus,
-    .form-group select:focus,
-    .form-group textarea:focus {
-      outline: none;
-      border-color: var(--blurple);
-    }
+    .hp-field { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
+    .char-counter { text-align: right; font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
 
-    /* 봇 스팸 방지 허니팟 숨김 필드 */
-    .hp-field {
-      position: absolute;
-      left: -9999px;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .char-counter {
-      text-align: right;
-      font-size: 0.8rem;
+    .agree-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.1rem;
+      font-size: 0.88rem;
       color: var(--text-muted);
-      margin-top: 4px;
     }
 
-    .server-notice {
-      font-size: 0.83rem;
-      color: var(--text-muted);
-      margin-top: 0.8rem;
-      text-align: center;
+    .agree-row input { width: auto; }
+    .agree-row button {
+      background: none; border: none; color: var(--blurple);
+      text-decoration: underline; cursor: pointer; font-size: 0.88rem;
     }
 
-    .form-status {
-      margin-top: 1rem;
-      text-align: center;
-      font-weight: 600;
-      display: none;
-    }
+    .server-notice { font-size: 0.83rem; color: var(--text-muted); margin-top: 0.8rem; text-align: center; }
+    .form-status { margin-top: 1rem; text-align: center; font-weight: 600; display: none; }
 
     .server-link-wrap {
-      text-align: center;
-      margin-top: 1.5rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--border-color);
-      font-size: 0.9rem;
-      color: var(--text-muted);
+      text-align: center; margin-top: 1.5rem; padding-top: 1.5rem;
+      border-top: 1px solid var(--border-color); font-size: 0.9rem; color: var(--text-muted);
     }
 
-    .server-link-wrap a {
-      color: var(--blurple);
-      text-decoration: none;
-      font-weight: 600;
-    }
+    .server-link-wrap a { color: var(--blurple); text-decoration: none; font-weight: 600; }
 
-    /* 포트폴리오 확대 모달(팝업) 스타일 */
+    /* 모달 */
     .modal-overlay {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-color: rgba(0, 0, 0, 0.82);
-      z-index: 1000;
-      justify-content: center;
-      align-items: center;
-      padding: 1.5rem;
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background-color: rgba(0, 0, 0, 0.82); z-index: 1000;
+      justify-content: center; align-items: center; padding: 1.5rem;
     }
 
-    .modal-overlay.open {
-      display: flex;
-    }
+    .modal-overlay.open { display: flex; }
 
     .modal-content {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      max-width: 750px;
-      width: 100%;
-      overflow: hidden;
-      position: relative;
-      animation: modalFadeIn 0.2s ease;
+      background-color: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: 12px; max-width: 750px; width: 100%; overflow: hidden;
+      position: relative; animation: modalFadeIn 0.2s ease;
     }
 
     @keyframes modalFadeIn {
@@ -595,147 +508,67 @@
     }
 
     .modal-close {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      background-color: rgba(30, 31, 34, 0.85);
-      color: var(--text-main);
-      border: none;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      font-size: 1.2rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: absolute; top: 12px; right: 12px;
+      background-color: rgba(30, 31, 34, 0.85); color: var(--text-main);
+      border: none; width: 36px; height: 36px; border-radius: 50%;
+      font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
 
-    .modal-close:hover {
-      background-color: var(--red);
-    }
+    .modal-close:hover { background-color: var(--red); }
+    .modal-content img { width: 100%; max-height: 450px; object-fit: contain; background-color: var(--bg-darker); display: block; }
+    .modal-caption { padding: 1.4rem 1.5rem; }
+    .modal-caption h3 { margin-bottom: 0.5rem; }
+    .modal-caption p { color: var(--text-muted); font-size: 0.95rem; }
 
-    .modal-content img {
-      width: 100%;
-      max-height: 450px;
-      object-fit: contain;
-      background-color: var(--bg-darker);
-      display: block;
-    }
-
-    .modal-caption {
-      padding: 1.2rem 1.5rem;
-    }
-
-    .modal-caption h3 {
-      margin-bottom: 0.4rem;
-    }
-
-    .modal-caption p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
-
-    /* [2번 신규 기능] 우측 하단 실시간 플로팅 문의 버튼 */
+    /* 우측 하단 디스코드 플로팅 버튼 */
     .floating-actions {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      z-index: 900;
+      position: fixed; bottom: 24px; right: 24px;
+      display: flex; flex-direction: column; gap: 10px; z-index: 900;
     }
 
     .float-btn {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 0.75rem 1.2rem;
-      border-radius: 999px;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.9rem;
+      display: flex; align-items: center; gap: 8px;
+      padding: 0.78rem 1.25rem; border-radius: 999px;
+      text-decoration: none; font-weight: 700; font-size: 0.9rem;
+      background-color: var(--blurple); color: #ffffff;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
       transition: transform 0.2s, box-shadow 0.2s;
     }
 
-    .float-btn:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
-    }
+    .float-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
 
-    .float-discord {
-      background-color: var(--blurple);
-      color: #ffffff;
-    }
-
-    .float-kakao {
-      background-color: #FEE500;
-      color: #191919;
-    }
-
-    /* 푸터 */
     footer {
-      text-align: center;
-      padding: 2.5rem 1rem 5rem;
-      background-color: var(--bg-darker);
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      margin-top: 3rem;
+      text-align: center; padding: 2.5rem 1rem 5rem;
+      background-color: var(--bg-darker); color: var(--text-muted);
+      font-size: 0.9rem; margin-top: 3rem;
     }
 
-    /* 모바일 반응형 */
+    .copy-id-btn {
+      background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color);
+      padding: 2px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; margin-left: 6px;
+    }
+
     @media (max-width: 768px) {
-      .hero h1 {
-        font-size: 1.9rem;
-      }
-
-      .hamburger {
-        display: block;
-      }
-
+      .hero h1 { font-size: 1.9rem; }
+      .hamburger { display: block; }
       nav {
-        display: none;
-        flex-direction: column;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        width: 100%;
-        background-color: var(--bg-darker);
-        border-bottom: 1px solid var(--border-color);
-        padding: 1rem 5%;
-        gap: 1rem;
+        display: none; flex-direction: column; align-items: flex-start;
+        position: absolute; top: 100%; left: 0; width: 100%;
+        background-color: var(--bg-darker); border-bottom: 1px solid var(--border-color);
+        padding: 1rem 5%; gap: 1rem;
       }
-
-      nav.active {
-        display: flex;
-      }
-
-      .form-row {
-        grid-template-columns: 1fr;
-        gap: 0;
-      }
-
-      .contact-box {
-        padding: 1.5rem;
-      }
-
-      .floating-actions {
-        bottom: 16px;
-        right: 16px;
-      }
-
-      .float-btn {
-        padding: 0.65rem 1rem;
-        font-size: 0.85rem;
-      }
+      nav.active { display: flex; }
+      .form-row { grid-template-columns: 1fr; gap: 0; }
+      .contact-box { padding: 1.5rem; }
     }
   </style>
 </head>
 <body>
 
-  <!-- 상단 메뉴 -->
+  <div class="notice-banner" id="noticeBanner">
+    🎉 현재 신규 외주 슬롯 2건 오픈 중! 디스코드 서버(discord.gg/Jjf6vjvaQs)에서 빠른 상담이 가능합니다.
+  </div>
+
   <header>
     <a href="#" class="logo">🤖 <span>봇 개발 서버</span></a>
     <button class="hamburger" id="hamburgerBtn" aria-label="메뉴 열기">☰</button>
@@ -743,24 +576,27 @@
       <a href="#services">제작 분야</a>
       <a href="#portfolio">포트폴리오</a>
       <a href="#pricing">견적 안내</a>
-      <a href="#faq">자주 묻는 질문</a>
+      <a href="#calculator">견적 계산기</a>
+      <a href="#faq">FAQ</a>
       <a href="#contact">견적 신청</a>
+      <a href="admin.html" class="nav-admin-link">관리자</a>
     </nav>
   </header>
 
-  <!-- 메인 배너 -->
   <div class="hero">
-    <div class="status-badge">
+    <div class="status-badge" id="statusBadge">
       <span class="status-dot"></span>
-      <span>현재 외주 신청 가능 (잔여 슬롯: 2건)</span>
+      <span id="statusText">현재 외주 신청 가능 (잔여 슬롯: 2건)</span>
     </div>
 
     <h1>우리 서버만의 맞춤형 디스코드 봇</h1>
-    <p>관리 자동화부터 미니게임, 웹 대시보드 연동까지 <strong>봇 개발 서버</strong>가 깔끔하게 제작해 드립니다.</p>
-    <a href="#contact" class="btn">지금 바로 견적 신청하기</a>
+    <p>관리 자동화부터 경제/미니게임, 외부 API 및 웹 연동까지 <strong>봇 개발 서버</strong>가 깔끔하게 제작해 드립니다.</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn" id="heroQuoteBtn">지금 바로 견적 신청하기</a>
+      <a href="https://discord.gg/Jjf6vjvaQs" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">봇 개발 서버 입장</a>
+    </div>
   </div>
 
-  <!-- 제작 분야 -->
   <section id="services">
     <h2 class="section-title">주요 제작 분야</h2>
     <p class="section-subtitle">서버 규모와 목적에 맞춰 최적화된 기능을 설계합니다.</p>
@@ -780,21 +616,18 @@
     </div>
   </section>
 
-  <!-- 포트폴리오 (이미지 모달 + 디스코드 명령어 미리보기 UI) -->
   <section id="portfolio">
     <h2 class="section-title">제작 포트폴리오</h2>
     <p class="section-subtitle">이미지를 클릭하면 크게 볼 수 있으며, 하단에서 실제 봇 작동 예시를 미리 확인할 수 있습니다.</p>
     <div class="grid">
-      <!-- 포트폴리오 1 -->
       <div class="card">
-        <div class="portfolio-img-wrap" data-title="1:1 고객센터 티켓 봇" data-desc="버튼 클릭 한 번으로 문의자 전용 비공개 채널을 자동 생성하며, 상담 종료 시 전체 대화 내역을 HTML 및 텍스트 로그 파일로 저장해 관리자 채널에 전송합니다.">
+        <div class="portfolio-img-wrap" data-title="1:1 고객센터 티켓 봇" data-desc="버튼 클릭 한 번으로 문의자 전용 비공개 채널을 자동 생성하며, 상담 종료 시 전체 대화 내역을 로그 파일로 저장해 관리자 채널에 전송합니다.">
           <img src="https://picsum.photos/seed/discord1/800/500" alt="티켓 시스템 봇 화면">
           <span class="zoom-hint">🔍 크게 보기</span>
         </div>
         <h3>1:1 고객센터 티켓 봇</h3>
         <p>버튼 클릭으로 전용 비공개 채널을 생성하고 대화 내역을 로그로 저장하는 관리 봇입니다.</p>
 
-        <!-- 디스코드 채팅 미리보기 -->
         <div class="discord-preview">
           <div class="preview-label"><span>실제 작동 예시</span><span>#고객센터</span></div>
           <div class="slash-cmd">/티켓패널 생성</div>
@@ -815,7 +648,6 @@
         </div>
       </div>
 
-      <!-- 포트폴리오 2 -->
       <div class="card">
         <div class="portfolio-img-wrap" data-title="서버 포인트 & 상점 봇" data-desc="채팅 및 음성 채널 활동량에 따라 포인트를 자동 적립하고, 보유 포인트로 전용 역할이나 서버 내 아이템을 구매할 수 있는 데이터베이스 연동 경제 시스템입니다.">
           <img src="https://picsum.photos/seed/discord2/800/500" alt="출석 및 포인트 봇 화면">
@@ -824,7 +656,6 @@
         <h3>서버 포인트 & 상점 봇</h3>
         <p>채팅 및 음성 활동량에 따라 포인트를 지급하고 역할이나 아이템을 구매하는 시스템입니다.</p>
 
-        <!-- 디스코드 채팅 미리보기 -->
         <div class="discord-preview">
           <div class="preview-label"><span>실제 작동 예시</span><span>#명령어-채널</span></div>
           <div class="slash-cmd">/출석체크</div>
@@ -846,84 +677,201 @@
     </div>
   </section>
 
-  <!-- 견적 안내 -->
+  <!-- 4단계 요금 플랜 -->
   <section id="pricing">
-    <h2 class="section-title">기본 견적 안내</h2>
-    <p class="section-subtitle">기능 난이도에 따라 합리적인 견적을 제안해 드립니다.</p>
+    <h2 class="section-title">요금 플랜 안내</h2>
+    <p class="section-subtitle">서버 규모와 필요한 기능에 맞춰 4단계 플랜을 제공합니다.</p>
     <div class="grid">
       <div class="card">
-        <h3>라이트 (기본형)</h3>
-        <div class="price">10,000원~</div>
+        <h3>스타터 (소규모)</h3>
+        <div class="price">15,000원~</div>
         <ul>
-          <li>기본 슬래시(/) 명령어 10~20개</li>
-          <li>입장 안내 및 역할 지급 기능</li>
-          <li>소스코드 제공 및 세팅 가이드</li>
+          <li>기본 슬래시 명령어 1~2개</li>
+          <li>단순 안내/임베드 출력</li>
+          <li>소스코드 및 실행 가이드 제공</li>
         </ul>
       </div>
       <div class="card">
+        <span class="popular-badge">인기 추천</span>
         <h3>스탠다드 (맞춤형)</h3>
-        <div class="price">30,000원~</div>
+        <div class="price">50,000원~</div>
         <ul>
-          <li>데이터베이스(DB) 연동 기능</li>
-          <li>출석체크, 티켓, 경고 시스템</li>
-          <li>작업 완료 후 2주 무상 버그 수정</li>
+          <li>슬래시 명령어 4~7개</li>
+          <li>출석체크, 티켓, 역할 지급</li>
+          <li>2주 무상 버그 수정 지원</li>
         </ul>
       </div>
       <div class="card">
-        <h3>프리미엄 (고급형)</h3>
+        <h3>프로페셔널 (DB 연동)</h3>
+        <div class="price">90,000원~</div>
+        <ul>
+          <li>데이터베이스(DB) 영구 저장</li>
+          <li>포인트 상점, 랭킹, 미니게임</li>
+          <li>2주 무상 버그 수정 지원</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>엔터프라이즈 (고급)</h3>
         <div class="price">별도 협의</div>
         <ul>
           <li>외부 API 및 웹 대시보드 연동</li>
-          <li>복합 게임 및 결제 시스템</li>
-          <li>24시간 호스팅 세팅 지원</li>
-          <li>기타 기능은 별도 합의</li>
+          <li>결제/자동화 및 다중 서버 구조</li>
+          <li>호스팅 세팅 상담 지원</li>
         </ul>
       </div>
     </div>
   </section>
 
-  <!-- 자주 묻는 질문 (FAQ) -->
+  <!-- 실시간 예상 견적 계산기 -->
+  <section id="calculator">
+    <h2 class="section-title">실시간 예상 견적 계산기</h2>
+    <p class="section-subtitle">플랜과 옵션을 선택해 대략적인 견적을 미리 확인하고 신청서에 바로 반영해 보세요.</p>
+    <div class="calc-box">
+      <div class="form-group">
+        <label for="calcPlan">기본 플랜 선택</label>
+        <select id="calcPlan">
+          <option value="스타터 (15,000원~)" data-price="15000" data-days="1~2일">스타터 (15,000원~)</option>
+          <option value="스탠다드 (50,000원~)" data-price="50000" data-days="2~4일" selected>스탠다드 (50,000원~)</option>
+          <option value="프로페셔널 (90,000원~)" data-price="90000" data-days="4~7일">프로페셔널 (90,000원~)</option>
+          <option value="엔터프라이즈 (별도 협의)" data-price="150000" data-days="7일 이상 (협의)">엔터프라이즈 (150,000원~ / 협의)</option>
+        </select>
+      </div>
+
+      <label>추가 옵션 선택</label>
+      <div class="calc-options">
+        <label class="option-check">
+          <input type="checkbox" class="calc-opt" value="DB 연동" data-price="25000">
+          <span>🗄️ DB 연동 (+25,000원)</span>
+        </label>
+        <label class="option-check">
+          <input type="checkbox" class="calc-opt" value="외부 API 알림" data-price="30000">
+          <span>🔔 외부 API 알림 (+30,000원)</span>
+        </label>
+        <label class="option-check">
+          <input type="checkbox" class="calc-opt" value="호스팅 세팅 지원" data-price="15000">
+          <span>☁️ 호스팅 세팅 지원 (+15,000원)</span>
+        </label>
+        <label class="option-check">
+          <input type="checkbox" class="calc-opt" value="긴급 우선 작업" data-price="20000">
+          <span>⚡ 긴급 우선 작업 (+20,000원)</span>
+        </label>
+      </div>
+
+      <div class="calc-summary">
+        <div>
+          <div style="font-size:0.85rem;color:var(--text-muted)">예상 기간: <strong id="calcDays">2~4일</strong></div>
+          <div class="calc-total" id="calcTotal">50,000원~</div>
+        </div>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" id="copyEstimateBtn">견적 복사</button>
+          <button type="button" class="btn" id="applyEstimateBtn">신청서에 반영</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 실시간 작업 대기열 -->
+  <section id="queue">
+    <h2 class="section-title">실시간 작업 대기열</h2>
+    <p class="section-subtitle">현재 진행 중인 의뢰 현황을 투명하게 공개합니다.</p>
+    <div class="queue-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>의뢰인</th>
+            <th>봇 종류</th>
+            <th>상태</th>
+            <th style="width:220px;">진행률</th>
+          </tr>
+        </thead>
+        <tbody id="queueTableBody">
+          <tr>
+            <td>유저#0001</td>
+            <td>커뮤니티 관리 & 티켓 봇</td>
+            <td>테스트 중</td>
+            <td>
+              <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:85%"></div></div>
+              <small style="color:var(--text-muted)">85%</small>
+            </td>
+          </tr>
+          <tr>
+            <td>길드마스터</td>
+            <td>포인트 상점 & 출석 봇</td>
+            <td>개발 중</td>
+            <td>
+              <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:40%"></div></div>
+              <small style="color:var(--text-muted)">40%</small>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 의뢰 진행 절차 & 이용 후기 -->
+  <section id="reviews">
+    <h2 class="section-title">진행 절차 & 이용 후기</h2>
+    <p class="section-subtitle">상담부터 납품까지 체계적으로 진행됩니다.</p>
+    <div class="grid" style="margin-bottom:2rem;">
+      <div class="card"><h3>1. 견적 신청</h3><p>원하는 기능과 일정을 입력해 신청서를 접수합니다.</p></div>
+      <div class="card"><h3>2. 기능 확정 & 결제</h3><p>디스코드 상담을 통해 세부 사양과 일정을 확정합니다.</p></div>
+      <div class="card"><h3>3. 개발 & 테스트</h3><p>요구사항에 맞춰 봇을 구현하고 주요 기능을 검증합니다.</p></div>
+      <div class="card"><h3>4. 납품 & 사후 지원</h3><p>소스코드를 전달하고 2주간 무상 버그 수정을 지원합니다.</p></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>⭐⭐⭐⭐⭐ 길드 운영자</h3>
+        <p>"티켓 시스템과 자동 역할 지급이 깔끔하게 동작해서 서버 관리 시간이 크게 줄었습니다."</p>
+      </div>
+      <div class="card">
+        <h3>⭐⭐⭐⭐⭐ 커뮤니티 방장</h3>
+        <p>"출석체크와 포인트 상점 연동이 안정적이고, 소스코드 설명도 친절하게 해 주셨어요."</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
   <section id="faq">
     <h2 class="section-title">자주 묻는 질문 (FAQ)</h2>
     <p class="section-subtitle">궁금하신 점을 클릭해 답변을 확인해 보세요.</p>
     <div class="faq-container">
       <div class="faq-item">
-        <button class="faq-question">
+        <button class="faq-question" type="button">
           <span>Q. 개발 기간은 보통 얼마나 걸리나요?</span>
           <span class="faq-icon">▼</span>
         </button>
         <div class="faq-answer">
-          단순 명령어 위주의 라이트 플랜은 1~2일 내로 완료되며, 데이터베이스나 외부 API가 연동되는 스탠다드 이상 작업은 기능 복잡도에 따라 3일~10일 정도 소요됩니다.
+          스타터/스탠다드 플랜은 보통 1~4일 내외, DB 및 외부 API가 들어가는 작업은 기능 복잡도에 따라 4일~10일 정도 소요됩니다.
         </div>
       </div>
 
       <div class="faq-item">
-        <button class="faq-question">
-          <span>Q. 봇을 24시간 켜두려면 서버(호스팅)가 필요한가요?</span>
+        <button class="faq-question" type="button">
+          <span>Q. 봇을 24시간 켜두려면 호스팅이 필요한가요?</span>
           <span class="faq-icon">▼</span>
         </button>
         <div class="faq-answer">
-          네, 봇이 24시간 작동하려면 클라우드 서버(AWS, 오라클 클라우드, 무료 호스팅 등)가 필요합니다. 원하시면 초기 서버 세팅과 봇 구동까지 무료로 도와드립니다.
+          네, 24시간 상시 구동을 위해 클라우드나 VPS 호스팅 환경이 필요합니다. 옵션 선택 시 초기 세팅 안내를 도와드립니다.
         </div>
       </div>
 
       <div class="faq-item">
-        <button class="faq-question">
-          <span>Q. 작업 완료 후 소스코드도 제공해 주시나요?</span>
+        <button class="faq-question" type="button">
+          <span>Q. 작업 완료 후 소스코드도 제공되나요?</span>
           <span class="faq-icon">▼</span>
         </button>
         <div class="faq-answer">
-          네, 모든 플랜에서 완성된 전체 소스코드와 실행 방법을 안내해 드립니다. 추후 직접 수정하거나 다른 개발자에게 맡기실 때도 제한이 없습니다.
+          네, 모든 플랜에서 완성된 전체 소스코드와 실행 방법을 제공해 드립니다.
         </div>
       </div>
 
       <div class="faq-item">
-        <button class="faq-question">
+        <button class="faq-question" type="button">
           <span>Q. 사용 중 버그가 발생하면 어떻게 하나요?</span>
           <span class="faq-icon">▼</span>
         </button>
         <div class="faq-answer">
-          납품 완료일로부터 2주간 발생한 모든 오류 및 버그는 무상으로 즉시 수정해 드립니다. 새로운 기능 추가는 별도 견적으로 진행됩니다.
+          납품 완료일로부터 2주간 발생한 오류 및 버그는 무상으로 수정해 드립니다. 신규 기능 추가는 별도 견적으로 진행됩니다.
         </div>
       </div>
     </div>
@@ -933,24 +881,24 @@
   <section id="contact">
     <div class="contact-box">
       <h2>맞춤 봇 견적 신청서</h2>
-      <p>아래 내용을 작성해 제출하시면 <strong>그냥 봇 개발 서버</strong>로 즉시 접수됩니다.</p>
-      
+      <p>아래 내용을 작성해 제출하시면 <strong>봇 개발 서버</strong>로 즉시 접수됩니다.</p>
+
       <form id="quoteForm">
-        <!-- 봇 스팸 방지용 숨김 허니팟 필드 -->
         <input type="text" id="website_hp" name="website_hp" class="hp-field" tabindex="-1" autocomplete="off">
 
         <div class="form-group">
-          <label for="discordTag">신청자 디스코드 아이디 (예: gildong123)</label>
+          <label for="discordTag">신청자 디스코드 아이디</label>
           <input type="text" id="discordTag" maxlength="50" placeholder="연락받으실 디스코드 아이디를 입력하세요" required>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label for="planSelect">희망 플랜 / 예산 범위</label>
+            <label for="planSelect">희망 플랜</label>
             <select id="planSelect" required>
-              <option value="라이트 (1만원~)">라이트 (기본형 / 1만원~)</option>
-              <option value="스탠다드 (3만원~)" selected>스탠다드 (맞춤형 / 3만원~)</option>
-              <option value="프리미엄 (별도 협의)">프리미엄 (고급형 / 별도 협의)</option>
+              <option value="스타터 (15,000원~)">스타터 (15,000원~)</option>
+              <option value="스탠다드 (50,000원~)" selected>스탠다드 (50,000원~)</option>
+              <option value="프로페셔널 (90,000원~)">프로페셔널 (90,000원~)</option>
+              <option value="엔터프라이즈 (별도 협의)">엔터프라이즈 (별도 협의)</option>
             </select>
           </div>
 
@@ -962,8 +910,15 @@
 
         <div class="form-group">
           <label for="botDetails">원하시는 봇 기능 설명</label>
-          <textarea id="botDetails" rows="5" maxlength="1500" placeholder="예: /출석 명령어를 치면 하루 한 번 100포인트를 지급하고, /상점 명령어로 역할을 구매하는 봇을 만들고 싶습니다." required></textarea>
+          <textarea id="botDetails" rows="5" maxlength="1500" placeholder="예: /출석 명령어로 포인트를 지급하고, /상점 명령어로 역할을 구매하는 봇을 원합니다." required></textarea>
           <div class="char-counter"><span id="charCount">0</span> / 1500자</div>
+        </div>
+
+        <div class="agree-row">
+          <input type="checkbox" id="agreeTerms" required>
+          <label for="agreeTerms" style="margin-bottom:0;font-weight:400;">
+            <button type="button" id="openTermsBtn">이용약관 및 환불 규정</button>에 동의합니다. (필수)
+          </label>
         </div>
 
         <button type="submit" class="btn" id="submitBtn" style="width: 100%;">견적 신청서 전송하기</button>
@@ -977,10 +932,10 @@
     </div>
   </section>
 
-  <!-- 포트폴리오 이미지 확대 모달 -->
+  <!-- 포트폴리오 확대 모달 -->
   <div class="modal-overlay" id="imageModal">
     <div class="modal-content">
-      <button class="modal-close" id="modalCloseBtn" aria-label="닫기">✕</button>
+      <button class="modal-close" id="modalCloseBtn" aria-label="닫기" type="button">✕</button>
       <img id="modalImg" src="" alt="포트폴리오 확대 이미지">
       <div class="modal-caption">
         <h3 id="modalTitle"></h3>
@@ -989,33 +944,50 @@
     </div>
   </div>
 
-  <!-- [2번 신규 기능] 우측 하단 실시간 플로팅 문의 버튼 -->
+  <!-- 약관 & 환불 규정 모달 -->
+  <div class="modal-overlay" id="termsModal">
+    <div class="modal-content">
+      <button class="modal-close" id="termsCloseBtn" aria-label="닫기" type="button">✕</button>
+      <div class="modal-caption">
+        <h3>이용약관 및 환불 규정</h3>
+        <p style="margin-top:0.8rem;">
+          1. 견적 접수 후 상세 기능 협의 및 결제 확인 시 개발이 시작됩니다.<br>
+          2. 납품 완료일로부터 2주간 발생한 버그는 무상 수정되며, 사양 변경 및 신규 기능 추가는 별도 비용이 발생할 수 있습니다.<br>
+          3. 작업 착수 전 취소 시 전액 환불되며, 개발 진행 중 취소 시 진행된 작업 비율에 따라 정산 후 환불됩니다.<br>
+          4. 제공된 소스코드는 의뢰하신 서버/목적 범위 내에서 자유롭게 운영하실 수 있습니다.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 우측 하단 디스코드 플로팅 버튼 -->
   <div class="floating-actions">
-    <!-- 아래 href 주소를 실제 카카오톡 오픈채팅 링크와 디스코드 초대 링크로 변경하세요 -->
-    <a href="https://open.kakao.com" target="_blank" rel="noopener noreferrer" class="float-btn float-kakao">
-      💬 카카오톡 문의 현재 지원 불가
-    </a>
-    <a href="https://discord.gg/Jjf6vjvaQs" target="_blank" rel="noopener noreferrer" class="float-btn float-discord">
+    <a href="https://discord.gg/Jjf6vjvaQs" target="_blank" rel="noopener noreferrer" class="float-btn">
       🤖 디스코드 입장
     </a>
   </div>
 
-  <!-- 하단 정보 -->
   <footer>
-    <p>© 2026 그냥 봇 개발 서버. All rights reserved.</p>
-    <p>디스코드 문의 ID: yellowtag_official</p>
+    <p>© 2026 봇 개발 서버. All rights reserved.</p>
+    <p>
+      디스코드 문의 ID: <strong id="adminDiscordId">dev_server_admin</strong>
+      <button type="button" class="copy-id-btn" id="copyIdBtn">복사</button>
+      · <a href="admin.html" style="color:var(--text-muted);text-decoration:none;">관리자 페이지</a>
+    </p>
   </footer>
 
   <script>
-    // 모바일 햄버거 메뉴 토글
+    const formStartedAt = Date.now();
+    const BACKEND_BASE_URL = "https://avoslbuwp4.onrender.com";
+    const BACKEND_API_URL = `${BACKEND_BASE_URL}/api/quote`;
+
+    // 햄버거 메뉴
     const hamburgerBtn = document.getElementById('hamburgerBtn');
     const navMenu = document.getElementById('navMenu');
-
     hamburgerBtn.addEventListener('click', () => {
       navMenu.classList.toggle('active');
       hamburgerBtn.textContent = navMenu.classList.contains('active') ? '✕' : '☰';
     });
-
     navMenu.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', () => {
         navMenu.classList.remove('active');
@@ -1023,19 +995,19 @@
       });
     });
 
-    // FAQ 아코디언 접고 펴기
+    // FAQ 아코디언
     const faqItems = document.querySelectorAll('.faq-item');
     faqItems.forEach(item => {
       const question = item.querySelector('.faq-question');
       question.addEventListener('click', () => {
-        faqItems.forEach(otherItem => {
-          if (otherItem !== item) otherItem.classList.remove('active');
+        faqItems.forEach(other => {
+          if (other !== item) other.classList.remove('active');
         });
         item.classList.toggle('active');
       });
     });
 
-    // 포트폴리오 이미지 모달 열기/닫기
+    // 포트폴리오 모달
     const imageModal = document.getElementById('imageModal');
     const modalImg = document.getElementById('modalImg');
     const modalTitle = document.getElementById('modalTitle');
@@ -1051,51 +1023,207 @@
         imageModal.classList.add('open');
       });
     });
+    modalCloseBtn.addEventListener('click', () => imageModal.classList.remove('open'));
+    imageModal.addEventListener('click', (e) => { if (e.target === imageModal) imageModal.classList.remove('open'); });
 
-    modalCloseBtn.addEventListener('click', () => {
-      imageModal.classList.remove('open');
-    });
-
-    imageModal.addEventListener('click', (e) => {
-      if (e.target === imageModal) {
-        imageModal.classList.remove('open');
-      }
-    });
+    // 약관 모달
+    const termsModal = document.getElementById('termsModal');
+    document.getElementById('openTermsBtn').addEventListener('click', () => termsModal.classList.add('open'));
+    document.getElementById('termsCloseBtn').addEventListener('click', () => termsModal.classList.remove('open'));
+    termsModal.addEventListener('click', (e) => { if (e.target === termsModal) termsModal.classList.remove('open'); });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && imageModal.classList.contains('open')) {
+      if (e.key === 'Escape') {
         imageModal.classList.remove('open');
+        termsModal.classList.remove('open');
       }
     });
 
-    // 희망 납기일 오늘 이전 날짜 선택 방지
+    // 납기일 최소값 설정
     const dueDateInput = document.getElementById('dueDate');
     const todayStr = new Date().toISOString().split('T')[0];
     dueDateInput.setAttribute('min', todayStr);
 
-    // 글자 수 실시간 카운터
+    // 글자 수 카운터
     const botDetailsInput = document.getElementById('botDetails');
     const charCount = document.getElementById('charCount');
     botDetailsInput.addEventListener('input', () => {
       charCount.textContent = botDetailsInput.value.length;
     });
 
-    // 백엔드 서버로 견적 신청서 전송
+    // 견적 계산기
+    const calcPlan = document.getElementById('calcPlan');
+    const calcOpts = document.querySelectorAll('.calc-opt');
+    const calcTotalEl = document.getElementById('calcTotal');
+    const calcDaysEl = document.getElementById('calcDays');
+
+    function getEstimateSummary() {
+      const selectedOpt = calcPlan.options[calcPlan.selectedIndex];
+      let total = Number(selectedOpt.dataset.price) || 0;
+      const chosen = [];
+      calcOpts.forEach(cb => {
+        if (cb.checked) {
+          total += Number(cb.dataset.price) || 0;
+          chosen.push(cb.value);
+        }
+      });
+      const days = selectedOpt.dataset.days || '협의';
+      return {
+        planText: calcPlan.value,
+        chosen,
+        days,
+        formattedPrice: `${total.toLocaleString('ko-KR')}원~`,
+        summaryText: `플랜: ${calcPlan.value} | 옵션: ${chosen.length ? chosen.join(', ') : '없음'} | 예상 금액: ${total.toLocaleString('ko-KR')}원~ | 예상 기간: ${days}`
+      };
+    }
+
+    function updateCalculator() {
+      const info = getEstimateSummary();
+      calcTotalEl.textContent = info.formattedPrice;
+      calcDaysEl.textContent = info.days;
+    }
+
+    calcPlan.addEventListener('change', updateCalculator);
+    calcOpts.forEach(cb => cb.addEventListener('change', updateCalculator));
+
+    document.getElementById('copyEstimateBtn').addEventListener('click', async () => {
+      const info = getEstimateSummary();
+      try {
+        await navigator.clipboard.writeText(info.summaryText);
+        alert("예상 견적 내용이 클립보드에 복사되었습니다!");
+      } catch {
+        alert(info.summaryText);
+      }
+    });
+
+    document.getElementById('applyEstimateBtn').addEventListener('click', () => {
+      const info = getEstimateSummary();
+      const planSelect = document.getElementById('planSelect');
+      for (const opt of planSelect.options) {
+        if (opt.value === info.planText) {
+          planSelect.value = info.planText;
+          break;
+        }
+      }
+      const prefix = `[계산기 선택] ${info.summaryText}\n\n`;
+      if (!botDetailsInput.value.startsWith('[계산기 선택]')) {
+        botDetailsInput.value = (prefix + botDetailsInput.value).slice(0, 1500);
+        charCount.textContent = botDetailsInput.value.length;
+      }
+      document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // 문의 ID 복사
+    document.getElementById('copyIdBtn').addEventListener('click', async () => {
+      const idText = document.getElementById('adminDiscordId').textContent.trim();
+      try {
+        await navigator.clipboard.writeText(idText);
+        alert(`디스코드 문의 ID(${idText})가 복사되었습니다.`);
+      } catch {
+        alert(idText);
+      }
+    });
+
+    // 서버 동적 설정 로드 (/api/config)
+    async function syncSiteConfig() {
+      try {
+        const res = await fetch(`${BACKEND_BASE_URL}/api/config`);
+        if (!res.ok) return;
+        const cfg = await res.json();
+
+        const noticeBanner = document.getElementById('noticeBanner');
+        if (cfg.notice && cfg.notice.enabled && cfg.notice.text) {
+          noticeBanner.textContent = cfg.notice.text;
+          noticeBanner.style.display = 'block';
+        } else {
+          noticeBanner.style.display = 'none';
+        }
+
+        const badge = document.getElementById('statusBadge');
+        const statusText = document.getElementById('statusText');
+        const submitBtn = document.getElementById('submitBtn');
+        if (cfg.acceptingOrders === false) {
+          badge.classList.add('closed');
+          statusText.textContent = '현재 외주 신청 마감';
+          submitBtn.disabled = true;
+          submitBtn.textContent = '현재 외주 접수가 마감되었습니다';
+        } else {
+          badge.classList.remove('closed');
+          const slots = cfg.remainingSlots ?? 2;
+          statusText.textContent = `현재 외주 신청 가능 (잔여 슬롯: ${slots}건)`;
+        }
+
+        const effectiveMin = (cfg.minDueDate && cfg.minDueDate > todayStr) ? cfg.minDueDate : todayStr;
+        dueDateInput.setAttribute('min', effectiveMin);
+
+        if (Array.isArray(cfg.queue)) {
+          const tbody = document.getElementById('queueTableBody');
+          if (!cfg.queue.length) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted)">현재 진행 중인 작업이 없습니다.</td></tr>';
+          } else {
+            tbody.innerHTML = cfg.queue.map(q => {
+              const p = Math.max(0, Math.min(100, Number(q.progress) || 0));
+              return `
+                <tr>
+                  <td>${escapeHtml(q.client)}</td>
+                  <td>${escapeHtml(q.botName)}</td>
+                  <td>${escapeHtml(q.status)}</td>
+                  <td>
+                    <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${p}%"></div></div>
+                    <small style="color:var(--text-muted)">${p}%</small>
+                  </td>
+                </tr>
+              `;
+            }).join('');
+          }
+        }
+      } catch {
+        // 서버 절전/오프라인 시 기본 화면 유지
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    syncSiteConfig();
+
+    // 견적 폼 전송
     const quoteForm = document.getElementById('quoteForm');
     const submitBtn = document.getElementById('submitBtn');
     const formStatus = document.getElementById('formStatus');
 
-    // ★ Render에서 배포한 실제 백엔드 서버 주소로 변경하세요 ★
-    const BACKEND_API_URL = "https://avoslbuwp4.onrender.com/api/quote";
-
     quoteForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (submitBtn.disabled) return;
+
+      const lastSubmit = Number(localStorage.getItem('last_quote_submit_at') || '0');
+      const remainingCooldown = 60000 - (Date.now() - lastSubmit);
+      if (remainingCooldown > 0) {
+        const sec = Math.ceil(remainingCooldown / 1000);
+        formStatus.style.color = "#da373c";
+        formStatus.textContent = `❌ 연속 제출 방지를 위해 ${sec}초 후에 다시 시도해 주세요.`;
+        formStatus.style.display = "block";
+        return;
+      }
+
+      if (!document.getElementById('agreeTerms').checked) {
+        formStatus.style.color = "#da373c";
+        formStatus.textContent = "❌ 이용약관 및 환불 규정에 동의해 주세요.";
+        formStatus.style.display = "block";
+        return;
+      }
 
       const discordTag = document.getElementById('discordTag').value.trim();
       const planSelect = document.getElementById('planSelect').value;
       const dueDate = dueDateInput.value;
       const botDetails = botDetailsInput.value.trim();
       const websiteHp = document.getElementById('website_hp').value;
+      const est = getEstimateSummary();
 
       submitBtn.disabled = true;
       submitBtn.textContent = "서버 깨우는 중... 잠시만 기다려주세요 (최대 50초)";
@@ -1110,24 +1238,28 @@
             planSelect,
             dueDate,
             botDetails,
-            website_hp: websiteHp
+            optionsSummary: est.summaryText,
+            website_hp: websiteHp,
+            startedAt: formStartedAt
           })
         });
 
         const result = await response.json();
 
         if (response.ok) {
+          localStorage.setItem('last_quote_submit_at', String(Date.now()));
           formStatus.style.color = "#23a559";
           formStatus.textContent = "✅ 견적 신청이 완료되었습니다! 입력하신 디스코드 아이디로 곧 연락드리겠습니다.";
           formStatus.style.display = "block";
           quoteForm.reset();
           charCount.textContent = "0";
+          updateCalculator();
         } else {
           throw new Error(result.error || "전송 실패");
         }
       } catch (error) {
         formStatus.style.color = "#da373c";
-        formStatus.textContent = `❌ ${error.message || "서버 연결에 실패했습니다. 우측 하단 버튼으로 직접 문의해 주세요."}`;
+        formStatus.textContent = `❌ ${error.message || "서버 연결에 실패했습니다. 디스코드 서버로 직접 문의해 주세요."}`;
         formStatus.style.display = "block";
       } finally {
         submitBtn.disabled = false;
